@@ -14,40 +14,44 @@ interface Product {
   image: string
 }
 
-const products: Product[] = [
+
+const products = [
   {
     id: "330ML",
-    name: "ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ 330ML",
+    name: "Heng Heng Premium Water 330ML",
     nameKhmer: "ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ ៣៣០មល",
     size: "330ML",
     price: 3.0,
-    unit: "/ក្រឡា",
+    unit: "/៥០០មល",
     offer: "🎁 ទិញ ១០ ឥតគិតថ្លៃ ១",
-    image: "/placeholder.svg?height=80&width=100&text=330ML",
+    image:
+      "https://scontent.fpnh18-1.fna.fbcdn.net/v/t39.30808-6/494765364_122157444968487873_2892094012107061313_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=108&ccb=1-7&_nc_sid=833d8c&_nc_ohc=gXHF8059iwIQ7kNvwFmq8Qz&_nc_oc=AdnMsp5zKcuLdpSilqKjPQj-byZYeKhN4pyXLu0W9BW-T4GkK53wwsvyTNUpg0F4ZuE&_nc_zt=23&_nc_ht=scontent.fpnh18-1.fna&_nc_gid=02jT_y0RdK3q6qznOQG6ew&oh=00_AfV275L_oP9fFsPZwv8XMzy-j9FGp1FYIxDD0i0Ct9ZShw&oe=68B0A255",
   },
   {
     id: "500ML",
-    name: "ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ 500ML",
+    name: "Heng Heng Premium Water 500ML",
     nameKhmer: "ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ ៥០០មល",
     size: "500ML",
     price: 3.15,
-    unit: "/ក្រឡា",
+    unit: "/៥០០មល",
     offer: "🎁 ទិញ ១០ ឥតគិតថ្លៃ ១",
-    image: "/placeholder.svg?height=80&width=100&text=500ML",
+    image:
+      "https://scontent.fpnh18-1.fna.fbcdn.net/v/t39.30808-6/494765364_122157444968487873_2892094012107061313_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=108&ccb=1-7&_nc_sid=833d8c&_nc_ohc=gXHF8059iwIQ7kNvwFmq8Qz&_nc_oc=AdnMsp5zKcuLdpSilqKjPQj-byZYeKhN4pyXLu0W9BW-T4GkK53wwsvyTNUpg0F4ZuE&_nc_zt=23&_nc_ht=scontent.fpnh18-1.fna&_nc_gid=02jT_y0RdK3q6qznOQG6ew&oh=00_AfV275L_oP9fFsPZwv8XMzy-j9FGp1FYIxDD0i0Ct9ZShw&oe=68B0A255",
   },
   {
     id: "1500ML",
-    name: "ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ 1.5L",
+    name: "Heng Heng Premium Water 1.5L",
     nameKhmer: "ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ ១.៥លីត្រ",
     size: "1500ML",
     price: 4.2,
-    unit: "/ក្រឡា",
+    unit: "/៥០០មល",
     offer: "🎁 ទិញ ១០ ឥតគិតថ្លៃ ១",
-    image: "/placeholder.svg?height=80&width=100&text=1.5L",
+    image:
+      "https://scontent.fpnh18-1.fna.fbcdn.net/v/t39.30808-6/494765364_122157444968487873_2892094012107061313_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=108&ccb=1-7&_nc_sid=833d8c&_nc_ohc=gXHF8059iwIQ7kNvwFmq8Qz&_nc_oc=AdnMsp5zKcuLdpSilqKjPQj-byZYeKhN4pyXLu0W9BW-T4GkK53wwsvyTNUpg0F4ZuE&_nc_zt=23&_nc_ht=scontent.fpnh18-1.fna&_nc_gid=02jT_y0RdK3q6qznOQG6ew&oh=00_AfV275L_oP9fFsPZwv8XMzy-j9FGp1FYIxDD0i0Ct9ZShw&oe=68B0A255",
   },
   {
     id: "20L",
-    name: "ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ 20L",
+    name: "Heng Heng Premium Water 20L",
     nameKhmer: "ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ ២០លីត្រ",
     size: "20L",
     price: 1.0,

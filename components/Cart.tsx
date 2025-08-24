@@ -13,6 +13,7 @@ export default function Cart() {
     address: "",
     city: "",
     coordinates: "",
+    locationName: "", // Added for detailed location
   })
 
   const [showCustomerForm, setShowCustomerForm] = useState(false)
@@ -42,20 +43,41 @@ export default function Cart() {
         try {
           const { latitude, longitude } = position.coords
           const coordinates = `${latitude}, ${longitude}`
+          const apiKey = process.env.NEXT_PUBLIC_OPENCAGE_API_KEY || "3e05f36cd03340098d15d81f17d3ad52"
 
           const response = await fetch(
-            `https://api.opencagedata.com/geocode/v1/json?q=${latitude}+${longitude}&key=YOUR_API_KEY&language=km`,
+            `https://api.opencagedata.com/geocode/v1/json?q=${latitude}+${longitude}&key=${apiKey}&language=km&limit=3`,
           )
 
           if (response.ok) {
             const data = await response.json()
             if (data.results && data.results.length > 0) {
               const result = data.results[0]
+              const components = result.components || {}
+              const locationParts = []
+              if (components.house_number) locationParts.push(`ផ្ទះលេខ ${components.house_number}`)
+              if (components.road) locationParts.push(components.road)
+              if (components.neighbourhood) locationParts.push(components.neighbourhood)
+              if (components.suburb) locationParts.push(components.suburb)
+              if (components.city_district) locationParts.push(components.city_district)
+              if (components.city || components.town) locationParts.push(components.city || components.town)
+              if (components.state) locationParts.push(components.state)
+
+              const detailedLocationName = locationParts.join(", ") || result.formatted
+
               setCustomerInfo({
                 ...customerInfo,
                 address: result.formatted || coordinates,
-                city: result.components?.city || result.components?.town || "",
+                city: components.city || components.town || components.state || "",
                 coordinates: coordinates,
+                locationName: detailedLocationName,
+              })
+            } else {
+              setCustomerInfo({
+                ...customerInfo,
+                address: coordinates,
+                coordinates: coordinates,
+                locationName: `GPS: ${coordinates}`,
               })
             }
           } else {
@@ -63,6 +85,7 @@ export default function Cart() {
               ...customerInfo,
               address: coordinates,
               coordinates: coordinates,
+              locationName: `GPS: ${coordinates}`,
             })
           }
         } catch (error) {
@@ -72,13 +95,14 @@ export default function Cart() {
             ...customerInfo,
             address: coordinates,
             coordinates: coordinates,
+            locationName: `GPS: ${coordinates}`,
           })
         }
 
         setIsDetectingLocation(false)
       },
       (error) => {
-        console.error("Error getting location:", error)
+        console.error("Geolocation error:", error)
         Swal.fire({
           icon: "warning",
           title: "បញ្ហាកំណត់ទីតាំង",
@@ -90,8 +114,8 @@ export default function Cart() {
       },
       {
         enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 60000,
+        timeout: 15000, // Aligned with ContactSection
+        maximumAge: 30000, // Aligned with ContactSection
       },
     )
   }
@@ -131,7 +155,7 @@ ${orderDetails}
 👤 ឈ្មោះ: ${customerInfo.name}
 
 📍 ព័ត៌មានទីតាំង:
-🏠 អាសយដ្ឋាន: ${customerInfo.address}${customerInfo.city ? `\n🏙️ ទីក្រុង/ខេត្ត: ${customerInfo.city}` : ""}${customerInfo.coordinates ? `\n🗺️ GPS: ${customerInfo.coordinates}` : ""}
+🏠 អាសយដ្ឋាន: ${customerInfo.address}${customerInfo.city ? `\n🏙️ ទីក្រុង/ខេត្ត: ${customerInfo.city}` : ""}${customerInfo.locationName ? `\n📍 ទីតាំងពិស្តារ: ${customerInfo.locationName}` : ""}${customerInfo.coordinates ? `\n🗺️ GPS: ${customerInfo.coordinates}` : ""}
 
 🚚 ការដឹកជញ្ជូន: ដឹកជញ្ជូនដោយឥតគិតថ្លៃក្នុងរាជធានីភ្នំពេញ
 
@@ -151,8 +175,27 @@ ${orderDetails}
       console.log("[v0] Customer Info:", customerInfo)
       console.log("[v0] Message length:", message.length)
 
+      // Send location if coordinates are available
+      if (customerInfo.coordinates) {
+        const [lat, lng] = customerInfo.coordinates.split(", ")
+        const locationResponse = await fetch(`https://api.telegram.org/bot${botToken}/sendLocation`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            latitude: Number.parseFloat(lat),
+            longitude: Number.parseFloat(lng),
+          }),
+        })
+
+        if (locationResponse.ok) {
+          console.log("[v0] Location sent successfully to Telegram")
+        } else {
+          console.log("[v0] Failed to send location to Telegram")
+        }
+      }
+
       const imagePromises = items.map(async (item, index) => {
-        // Only send images for items with real image URLs (not placeholder SVGs)
         if (item.image && !item.image.includes("placeholder.svg")) {
           try {
             const imageResponse = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
@@ -177,12 +220,9 @@ ${orderDetails}
         }
       })
 
-      // Wait for all images to be sent
       await Promise.all(imagePromises)
 
       console.log("[v0] Sending order details to Telegram...")
-
-      // Send the main order message
       const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -208,6 +248,8 @@ ${orderDetails}
             <div class="text-left">
               <p class="mb-2"><strong>🎉 បញ្ជាទិញ #${orderNumber} បានផ្ញើទៅ Telegram ដោយជោគជ័យ!</strong></p>
               <p class="mb-2">📸 រូបភាពផលិតផល និងព័ត៌មានលម្អិតបានផ្ញើរួចរាល់</p>
+              ${customerInfo.locationName ? `<p class="mb-2">📍 ទីតាំងលម្អិត: ${customerInfo.locationName}</p>` : ""}
+              ${customerInfo.coordinates ? `<p class="mb-2">🗺️ ទីតាំង GPS បានផ្ញើរួចរាល់</p>` : ""}
               <p class="mb-2">🚚 យើងនឹងទាក់ទងអ្នកក្នុងរយៈពេល 15-30 នាទីដើម្បីបញ្ជាក់ការបញ្ជាទិញ និងព័ត៌មានដឹកជញ្ជូន។</p>
               <p class="mb-0">📞 ទូរស័ព្ទបន្ទាន់: 012 345 678</p>
             </div>
@@ -218,7 +260,7 @@ ${orderDetails}
           timerProgressBar: true,
         })
 
-        setCustomerInfo({ name: "", phone: "", address: "", city: "", coordinates: "" })
+        setCustomerInfo({ name: "", phone: "", address: "", city: "", coordinates: "", locationName: "" })
         setShowCustomerForm(false)
         clearCart()
         closeCart()
@@ -289,16 +331,12 @@ ${orderDetails}
 
   return (
     <>
-      {/* Backdrop */}
       <div className="fixed inset-0 bg-black/50 z-50 transition-opacity" onClick={closeCart} />
-
-      {/* Cart Panel */}
       <div className="fixed right-0 top-0 h-full w-full sm:max-w-md bg-white shadow-xl z-50 transform transition-transform">
         <div className="flex flex-col h-full">
-          {/* Header */}
           <div className="bg-blue-600 text-white p-4 flex items-center justify-between">
             <h2 className="text-base sm:text-lg font-semibold font-khmer">
-              {showCustomerForm ? "ព័ត៌មានអតិថិជន" : "កន្ត្រកទិញទំនិញ"}
+              {showCustomerForm ? "ព័ត៌មានអតិថិជន " : "កន្ត្រកទិញទំនិញ"}
             </h2>
             <button
               onClick={closeCart}
@@ -310,7 +348,6 @@ ${orderDetails}
 
           {!showCustomerForm ? (
             <>
-              {/* Cart Items */}
               <div className="flex-1 overflow-y-auto p-4">
                 {items.length === 0 ? (
                   <div className="text-center py-8">
@@ -363,15 +400,12 @@ ${orderDetails}
                   </div>
                 )}
               </div>
-
-              {/* Footer */}
               {items.length > 0 && (
                 <div className="border-t p-4 space-y-4">
                   <div className="flex justify-between items-center text-lg font-bold">
                     <span className="font-khmer text-base sm:text-lg">សរុបរួម:</span>
                     <span className="text-base sm:text-lg">${getTotalPrice().toFixed(2)}</span>
                   </div>
-
                   <div className="space-y-3">
                     <button
                       onClick={handleProceedToCustomerInfo}
@@ -412,7 +446,6 @@ ${orderDetails}
                       </div>
                     </div>
                   </div>
-
                   <div className="space-y-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 font-khmer mb-1">ឈ្មោះពេញ *</label>
@@ -425,7 +458,6 @@ ${orderDetails}
                         required
                       />
                     </div>
-
                     <div>
                       <label className="block text-sm font-medium text-gray-700 font-khmer mb-1">លេខទូរស័ព្ទ *</label>
                       <input
@@ -437,7 +469,6 @@ ${orderDetails}
                         required
                       />
                     </div>
-
                     <div>
                       <label className="block text-sm font-medium text-gray-700 font-khmer mb-1">អាសយដ្ឋាន *</label>
                       <div className="flex flex-col sm:flex-row gap-2">
@@ -459,7 +490,6 @@ ${orderDetails}
                         </button>
                       </div>
                     </div>
-
                     <div>
                       <label className="block text-sm font-medium text-gray-700 font-khmer mb-1">ខេត្ត/ក្រុង/ខណ្ឌ</label>
                       <input
@@ -470,18 +500,24 @@ ${orderDetails}
                         placeholder="ភ្នំពេញ/បាត់ដំបង/សៀមរាប"
                       />
                     </div>
-
-                    {customerInfo.coordinates && (
-                      <div className="bg-green-50 p-3 rounded-lg">
-                        <p className="text-sm text-green-800 font-khmer">📍 ទីតាំង GPS បានរកឃើញ</p>
-                        <p className="text-xs text-green-700 font-mono break-all">{customerInfo.coordinates}</p>
+                    {(customerInfo.coordinates || customerInfo.locationName) && (
+                      <div className="bg-green-50 p-3 rounded-lg space-y-2">
+                        <p className="text-sm text-green-800 font-khmer">📍 ទីតាំងបានរកឃើញ</p>
+                        {customerInfo.locationName && (
+                          <p className="text-xs text-green-700 break-words">
+                            <strong>ទីតាំងលម្អិត:</strong> {customerInfo.locationName}
+                          </p>
+                        )}
+                        {customerInfo.coordinates && (
+                          <p className="text-xs text-green-700 font-mono break-all">
+                            <strong>GPS:</strong> {customerInfo.coordinates}
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
                 </div>
               </div>
-
-              {/* Customer Form Footer */}
               <div className="border-t p-4 space-y-3">
                 <button
                   onClick={handleCheckout}

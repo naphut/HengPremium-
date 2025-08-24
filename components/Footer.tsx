@@ -27,15 +27,15 @@ export default function Footer() {
             <div className="space-y-2 text-gray-400">
               <p className="flex items-center">
                 <span className="mr-2">📞</span>
-                <span className="font-khmer">លេខទូរស័ព្ទ: 012 345 678</span>
+                <span className="font-khmer">លេខទូរស័ព្ទ: 0972021149</span>
               </p>
               <p className="flex items-center">
                 <span className="mr-2">📧</span>
-                <span>Email: info@hengwater.com</span>
+                <span>Email: retnaphut@gmail.com</span>
               </p>
               <p className="flex items-center">
                 <span className="mr-2">📍</span>
-                <span className="font-khmer">អាសយដ្ឋាន: ភ្នំពេញ កម្ពុជា</span>
+                <span className="font-khmer">អាសយដ្ឋាន:  ស្រុកទឹកផុស ឃុំអភិអឌ្ ភូមិទឹកជុំ   កំពុងឆ្នាំង កម្ពុជា</span>
               </p>
             </div>
           </div>
@@ -58,7 +58,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-gray-700 mt-8 pt-8 text-center">
-          <p className="text-gray-400 font-khmer">© 2024 ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ។ រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+          <p className="text-gray-400 font-khmer">© 2025 ទឹកបរិសុទ្ធ ហេង ហេង ព្រីមៀមវ៉ធ័រ។ រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
         </div>
       </div>
     </footer>
